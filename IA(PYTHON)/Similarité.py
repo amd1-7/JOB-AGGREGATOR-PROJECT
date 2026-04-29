@@ -12,10 +12,13 @@ def TrouverMeilleurPhrases(lemms1,lemms2):
     l1 = set(lemms1)
     l2 = set(lemms2)
 
-    l1unionl2 = len([x for x in l1 if x not in l2])
-    l1interl2 = len([x for x in l1 if x in l2])
+    l1unionl2 = len(l1 & l2)
+    l1interl2 = len(l1 | l2)
 
-    return l1interl2/l1unionl2
+    if l1unionl2 == 0:
+        return 0.0
+        
+    return l1interl2 / l1unionl2
 
 class TrouverJobCorrespondant:
     def __init__(self):
@@ -96,7 +99,7 @@ class TrouverJobCorrespondant:
         if not self.OffresCorrespond:
             return "Aucune Offre correspondant"
         
-        for key,value in self.OffresCorrespond:
+        for key,value in self.OffresCorrespond.items():
             offre = value[0]
             idOffre = offre.get("id","")
             if idOffre != idV:
@@ -116,8 +119,18 @@ class TrouverJobCorrespondant:
                 
                 if motPropre:
                     PhrasePropre[phrase] = motPropre
+                    
+            scores = {phrase: 0.0 for phrase in PhrasePropre.keys()}
+            for key,phrase in PhrasePropre.items():
+                for autrePhrase in PhrasePropre.values():
+                    score = TrouverMeilleurPhrases(phrase,autrePhrase)
+                    scores[key] += score
             
-            for phrase in PhrasePropre.values():
+            meilleurPhrase = max(scores,key=scores.get)
+
+            return {meilleurPhrase:scores[meilleurPhrase]}
+
+
                 
 
 
@@ -165,3 +178,9 @@ if __name__ == '__main__':
     print(Outil.ExtraireOffreParPage(ApiKey=os.getenv('APIKEY'),page=0,size=200))
     text,data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack")
     print(text)
+    for k,v in data.items():
+        print(v[1])
+        break
+    desc = Outil.TrouverPhraseDescriptive("-Nu9kMsCy_zqJqv4CPpr")
+
+    print(desc)
