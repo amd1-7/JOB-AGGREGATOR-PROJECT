@@ -67,11 +67,11 @@ class TrouverJobCorrespondant:
             self.compareSkilss = util.cos_sim(skillsEmb,skillsPosteEmb).detach().cpu().numpy().flatten()
 
 
-            if self.compareIntitulé.mean() > 0.2 and self.compareSkilss.mean() > 0.2:
+            if self.compareIntitulé[0] > 0.3 and self.compareSkilss.mean() > 0.2:
                 self.OffresCorrespond[key] = value
         
         if not self.OffresCorrespond:
-            return "Aucune offre Correspondante",{"intitulé":self.compareIntitulé,"skills":self.compareSkilss.mean()}
+            return "Aucune offre Correspondante",{"intitulé":self.compareIntitulé[0],"skills":self.compareSkilss.mean()}
         return "Offre correspondante",self.OffresCorrespond
 
 
