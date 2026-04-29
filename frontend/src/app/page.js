@@ -1,7 +1,6 @@
 "use client";
 import React from 'react';
 import Link from 'next/link';
-// On utilise useUser, c'est la méthode la plus stable pour Clerk
 import { UserButton, SignInButton, useUser } from "@clerk/nextjs";
 import { 
   Search, 
@@ -17,7 +16,6 @@ import {
 } from "lucide-react";
 
 export default function Home() {
-  // Cette ligne permet de savoir si tu es connecté ou non
   const { isSignedIn, user } = useUser();
 
   const jobs = [
@@ -43,9 +41,9 @@ export default function Home() {
               <LayoutDashboard size={14} /> Admin_Console
             </Link>
 
-            {/* LOGIQUE DE CONNEXION : C'est ici que ça change */}
+            
             {!isSignedIn ? (
-              // Si PAS connecté
+              
               <div className="flex items-center gap-2">
                 <SignInButton mode="modal">
                   <button className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-[10px] font-black hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 uppercase tracking-widest">
@@ -54,7 +52,7 @@ export default function Home() {
                 </SignInButton>
               </div>
             ) : (
-              // Si CONNECTÉ
+             
               <div className="flex items-center gap-4 border-l pl-4 border-slate-200">
                 <span className="text-[10px] font-black text-slate-400 uppercase hidden lg:block tracking-tighter">
                   Profil: {user?.firstName}
@@ -66,7 +64,7 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      
       <div className="bg-blue-600 py-20 px-6 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
         <div className="relative z-10">
@@ -87,7 +85,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Flux d'offres */}
+    
       <main className="max-w-7xl mx-auto px-6 mt-12 grid grid-cols-12 gap-8 w-full pb-20">
         <section className="col-span-12 lg:col-span-8 space-y-6">
           {jobs.map((job) => (
@@ -114,7 +112,7 @@ export default function Home() {
           ))}
         </section>
 
-        {/* Sidebar IA */}
+        
         <aside className="hidden lg:block col-span-4">
           <div className="bg-slate-900 rounded-[2.5rem] p-10 sticky top-28 text-white shadow-3xl shadow-blue-900/20 border border-white/5">
             <h3 className="font-black text-[10px] uppercase tracking-[0.4em] mb-10 text-blue-400 flex items-center gap-3">
