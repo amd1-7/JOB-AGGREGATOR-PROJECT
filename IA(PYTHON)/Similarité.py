@@ -3,13 +3,11 @@ from TrouverMP import TrouverMeilleurPhrases
 from dotenv import load_dotenv
 import requests
 import os
-import pprint
 import spacy
 
 class TrouverJobCorrespondant:
     def __init__(self):
         self.model_path = "./ModelCompare"
-        self.offres = {}
         self.nlp = spacy.load("fr_core_news_sm")
         
         if os.path.exists(self.model_path):
@@ -20,6 +18,7 @@ class TrouverJobCorrespondant:
             self.model.save(self.model_path)
 
     def ExtraireOffreParPage(self,ApiKey,page,size):
+        Alloffres = {}
         headers = {
         "X-API-Key":ApiKey
         }
@@ -36,16 +35,16 @@ class TrouverJobCorrespondant:
             offres = reponse.json().get('values',[])
             if offres:
                 for index, offre in enumerate(offres):
-                    self.offres[f'offre {index+1}'] = offre
-            if not self.offres:
+                    Alloffres[f'offre {index+1}'] = offre
+            if not Alloffres:
                 return "Erreur Aucune offres récupérées ..."
-            return "Toutes les offres sont récupérées"
+            return Alloffres
         except Exception as e:
             return f"Erreur d'envoi de la requète: {e}"
     
-    def ComparerProfils(self,skills:list,intitulé):
-        self.OffresCorrespond = {}
-        for key,value in self.offres.items():
+    def ComparerProfils(self,skills:list,intitulé,allOffres):
+        OffresCorrespond = {}
+        for key,value in allOffres.items():
             idOffre = value.get("id","")
             if idOffre != idOffre:
                 return "Cette offre n'existe pas",{}
@@ -69,23 +68,22 @@ class TrouverJobCorrespondant:
             intituléEmb = self.model.encode(intitulé)
             skillsEmb = self.model.encode(skills)
 
-            self.compareIntitulé = util.cos_sim(intituléEmb,intituléPosteEmb).detach().cpu().numpy().flatten()
-            self.compareSkilss = util.cos_sim(skillsEmb,skillsPosteEmb).detach().cpu().numpy().flatten()
+            compareIntitulé = util.cos_sim(intituléEmb,intituléPosteEmb).detach().cpu().numpy().flatten()
+            compareSkilss = util.cos_sim(skillsEmb,skillsPosteEmb).detach().cpu().numpy().flatten()
 
 
-            if self.compareIntitulé[0] > 0.3 and self.compareSkilss.mean() > 0.2:
-                self.OffresCorrespond[key] = [value,{"id":idOffre}]
+            if compareIntitulé[0] > 0.3 and compareSkilss.mean() > 0.2:
+                OffresCorrespond[key] = [value,{"id":idOffre}]
         
-        if not self.OffresCorrespond:
-            return "Aucune offre Correspondante",{"intitulé":self.compareIntitulé[0],"skills":self.compareSkilss.mean()}
-        return f"Offres correspondantes trouvées:\n-Nombre Ofrres: {len(self.OffresCorrespond)}",self.OffresCorrespond
+        if not OffresCorrespond:
+            return "Aucune offre Correspondante",{"intitulé":compareIntitulé[0],"skills":compareSkilss.mean()}
+        return f"Offres correspondantes trouvées:\n-Nombre Ofrres: {len(OffresCorrespond)}",OffresCorrespond
 
-
-    def TrouverPhraseDescriptive(self,idV):
-        if not self.OffresCorrespond:
+    def TrouverPhraseDescriptive(self,idV,OffresCorrespond):
+        if not OffresCorrespond:
             return "Aucune Offre correspondant"
         
-        for key,value in self.OffresCorrespond.items():
+        for key,value in OffresCorrespond.items():
             offre = value[0]
             idOffre = offre.get("id","")
             if idOffre != idV:
@@ -117,8 +115,6 @@ class TrouverJobCorrespondant:
             meilleurPhrase = max(scores,key=scores.get)
 
             return {meilleurPhrase:scores[meilleurPhrase]}
-
-
                 
 
 
@@ -163,12 +159,16 @@ class TrouverJobCorrespondant:
 if __name__ == '__main__':
     load_dotenv()
     Outil = TrouverJobCorrespondant()
-    print(Outil.ExtraireOffreParPage(ApiKey=os.getenv('APIKEY'),page=0,size=200))
-    text,data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack")
+    OFFRE = Outil.ExtraireOffreParPage(ApiKey=os.getenv('APIKEY'),page=0,size=200)
+    print(OFFRE["offre 1"])
+    text,data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack",allOffres=OFFRE)
     print(text)
     for k,v in data.items():
         print(v[1])
         break
-    desc = Outil.TrouverPhraseDescriptive("-Nu9kMsCy_zqJqv4CPpr")
-
-    print(desc)
+""" Ce qui manque à Faire:
+-   1. Suppression des dernières offres pou eviter overflow
+-   2. Backend
+-   3. Dockerfile
+-   4. Readme.md Explicatif
+ """
