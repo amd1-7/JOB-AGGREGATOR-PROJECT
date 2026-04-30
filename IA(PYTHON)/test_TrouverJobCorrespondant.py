@@ -1,8 +1,7 @@
 from Similarité import TrouverJobCorrespondant
-from dotenv import load_dotenv
 from unittest.mock import MagicMock
-import os
 import pytest
+import numpy as np
 import json
 
 def test_ExtraireOffreParPage(mocker):
@@ -22,3 +21,30 @@ def test_ExtraireOffreParPage(mocker):
 
     assert isinstance(offres,dict)
     assert 'offre 1' in offres
+
+def test_ComparerProfils(mocker):
+    contenu = {
+        "offre 1": {
+            "id": "123",
+            "profession": {
+                "langContent": {"en": {"displayName": "Developpeur Fullstack"}}
+            },
+            "skillsList": [{"name": "Angular"}, {"name": "Javascript"}]
+        }
+    }
+
+    mocker.patch('Similarité.spacy.load')
+    mocker.patch('Similarité.SentenceTransformer')
+    mocker.patch('os.path.exists', return_value=True)
+
+    mock_tensor = MagicMock()
+    mock_tensor.detach().cpu().numpy().flatten.return_value = np.array([0.9])
+
+    mocker.patch('Similarité.util.cos_sim',return_value=mock_tensor)
+
+    objet = TrouverJobCorrespondant()
+    OffresCorrespondante = objet.ComparerProfils(intitulé='fullstack',allOffres=contenu,skills=['Angular','HTML5','Javascript'])
+
+
+    assert isinstance(OffresCorrespondante,dict)
+    assert OffresCorrespondante
