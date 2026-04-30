@@ -1,5 +1,6 @@
 from sentence_transformers import SentenceTransformer, util
 from TrouverMP import TrouverMeilleurPhrases
+from TokenPhrase import TokenisationPhrase
 from dotenv import load_dotenv
 import requests
 import os
@@ -18,6 +19,8 @@ class TrouverJobCorrespondant:
             self.model.save(self.model_path)
 
     def ExtraireOffreParPage(self,ApiKey,page,size):
+        if not ApiKey:
+            raise ValueError("Aucune clé API detectée")
         Alloffres = {}
         headers = {
         "X-API-Key":ApiKey
@@ -37,17 +40,17 @@ class TrouverJobCorrespondant:
                 for index, offre in enumerate(offres):
                     Alloffres[f'offre {index+1}'] = offre
             if not Alloffres:
-                return "Erreur Aucune offres récupérées ..."
+                raise ValueError("Aucune offre récupérée")
             return Alloffres
         except Exception as e:
-            return f"Erreur d'envoi de la requète: {e}"
+            raise e
     
     def ComparerProfils(self,skills:list,intitulé,allOffres):
         OffresCorrespond = {}
         for key,value in allOffres.items():
             idOffre = value.get("id","")
-            if idOffre != idOffre:
-                return "Cette offre n'existe pas",{}
+            if not idOffre:
+                raise ValueError("L'id n'existe pas ou n'est pas reconnu")
             Profession = value.get('profession',{})
             LangContent = Profession.get('langContent',{})
             English = LangContent.get('en',{})
@@ -76,96 +79,49 @@ class TrouverJobCorrespondant:
                 OffresCorrespond[key] = [value,{"id":idOffre}]
         
         if not OffresCorrespond:
-            return "Aucune offre Correspondante",{"intitulé":compareIntitulé[0],"skills":compareSkilss.mean()}
-        return f"Offres correspondantes trouvées:\n-Nombre Ofrres: {len(OffresCorrespond)}",OffresCorrespond
+            raise KeyError("Aucune Offre ne correspond")
+        return OffresCorrespond
 
-    def TrouverPhraseDescriptive(self,idV,OffresCorrespond):
-        if not OffresCorrespond:
-            return "Aucune Offre correspondant"
-        
-        for key,value in OffresCorrespond.items():
-            offre = value[0]
-            idOffre = offre.get("id","")
-            if idOffre != idV:
-                return "Cette offre n'existe pas"
-            
-            description = offre.get("descriptionPreview","")
-            if not description:
-                return "Aucune description trouvé.."
+    def TrouverPhraseDescriptive(self,OffreCorrespond):
+        if not OffreCorrespond:
+            raise KeyError('Aucune offre donnée')
+        meilleurPhraseParOffre = {}
+        OffrePropre = {}
 
-            doc = self.nlp(description)
-            PhrasePropre = {}
-            for phrase in doc.sents:
-                motPropre = []
-                for mot in phrase:
-                    if not mot.is_stop and not mot.is_punct and mot.is_alpha:
-                        motPropre.append(mot.lemma_.lower())
-                
-                if motPropre:
-                    PhrasePropre[phrase] = motPropre
-                    
+        for key,value in OffreCorrespond.items():
+            PhrasePropre = TokenisationPhrase(value=value,nlp=self.nlp)
+            if not PhrasePropre:
+                continue
             scores = {phrase: 0.0 for phrase in PhrasePropre.keys()}
-            for key,phrase in PhrasePropre.items():
+            for idxPhrase,phrase in PhrasePropre.items():
                 for autrePhrase in PhrasePropre.values():
                     if phrase == autrePhrase:
                         continue
                     score = TrouverMeilleurPhrases(phrase,autrePhrase)
-                    scores[key] += score
+                    scores[idxPhrase] += score
             
-            meilleurPhrase = max(scores,key=scores.get)
+                    meilleurPhrase = max(scores,key=scores.get)
+                    meilleurPhraseParOffre[key] = meilleurPhrase
+        for keyy, valuee in OffreCorrespond.items():
+            if keyy in [x for x in meilleurPhraseParOffre.keys()]:
+                valuee.append({"description",meilleurPhraseParOffre[keyy]})
+                OffrePropre[keyy] = valuee
+        
+        return OffrePropre
 
-            return {meilleurPhrase:scores[meilleurPhrase]}
-                
-
-
-            
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        
 
 if __name__ == '__main__':
     load_dotenv()
     Outil = TrouverJobCorrespondant()
     OFFRE = Outil.ExtraireOffreParPage(ApiKey=os.getenv('APIKEY'),page=0,size=200)
     print(OFFRE["offre 1"])
-    text,data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack",allOffres=OFFRE)
-    print(text)
+    data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack",allOffres=OFFRE)
     for k,v in data.items():
         print(v[1])
         break
+
+    print(Outil.TrouverPhraseDescriptive(OffreCorrespond=data))
 """ Ce qui manque à Faire:
 -   1. Suppression des dernières offres pou eviter overflow
 -   2. Backend
