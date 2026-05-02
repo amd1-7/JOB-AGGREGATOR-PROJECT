@@ -48,3 +48,40 @@ def test_ComparerProfils(mocker):
 
     assert isinstance(OffresCorrespondante,dict)
     assert OffresCorrespondante
+
+def test_TrouverPhraseDescriptive(mocker):
+    mocker.patch('Similarité.spacy.load')
+    mocker.patch('Similarité.SentenceTransformer')
+    mocker.patch('os.path.exists', return_value=True)
+
+    resultatTokenisation =  {
+    "Concepteur": ["concepteur"],
+    "développeur": ["développeur"],
+    "confirmé": ["confirmer"],
+    "vous disposez d'au moins 2 ans d'expériences en développement en Java.": [
+        "disposer", "an", "expérience", "développement", "java"
+    ],
+    "Nous recherchons des développeurs passionnés qui se démarquent par leur culture technologique, leur esprit d’équipe et leur pragmatisme.": [
+        "rechercher", "développeur", "passionner", "démarquer", "culture", 
+        "technologique", "esprit", "équipe", "pragmatisme"
+    ],
+    "Nous offrons un environnement bienveillant où le partage est une valeur clé tant entre nous qu'envers la communauté open source.": [
+        "offrir", "environnement", "bienveiller", "partage", "valeur", 
+        "cler", "communauté", "open", "sourc"
+    ],
+    "Au sein d'une équipe, vos miss": ["sein", "équipe", "miss"]
+    }
+
+    mocker.patch('Similarité.TokenisationPhrase',return_value=resultatTokenisation)
+
+    contenu = {
+    "offre 1": [
+        {
+            "descriptionPreview": "Concepteur-développeur confirmé, vous disposez d'au moins 2 ans d'expériences en développement en Java.\nNous recherchons des développeurs passionnés qui se démarquent par leur culture technologique, leur esprit d’équipe et leur pragmatisme.\nNous offrons un environnement bienveillant où le partage est une valeur clé tant entre nous qu'envers la communauté open source.\nAu sein d'une équipe, vos miss"
+        }
+    ]
+    }
+    objet = TrouverJobCorrespondant()
+    resultatTest = objet.TrouverPhraseDescriptive(OffreCorrespond=contenu)
+
+    assert resultatTest["offre 1"][-1]['description']

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 import requests
 import os
 import spacy
+import json
 
 class TrouverJobCorrespondant:
     def __init__(self):
@@ -103,8 +104,8 @@ class TrouverJobCorrespondant:
                     meilleurPhrase = max(scores,key=scores.get)
                     meilleurPhraseParOffre[key] = meilleurPhrase
         for keyy, valuee in OffreCorrespond.items():
-            if keyy in [x for x in meilleurPhraseParOffre.keys()]:
-                valuee.append({"description",meilleurPhraseParOffre[keyy]})
+            if keyy in meilleurPhraseParOffre.keys():
+                valuee.append({"description":meilleurPhraseParOffre[keyy]})
                 OffrePropre[keyy] = valuee
         
         return OffrePropre
@@ -118,12 +119,12 @@ if __name__ == '__main__':
     print(OFFRE["offre 1"])
     data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack",allOffres=OFFRE)
     for k,v in data.items():
-        print(v[1])
+        with open('offrePourTest.json','w') as f:
+            json.dump(v,f,indent=4,ensure_ascii=False)
         break
 
-    print(Outil.TrouverPhraseDescriptive(OffreCorrespond=data))
+    
 """ Ce qui manque à Faire:
--   1. Suppression des dernières offres pou eviter overflow
 -   2. Backend
 -   3. Dockerfile
 -   4. Readme.md Explicatif
