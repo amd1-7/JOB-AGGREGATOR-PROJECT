@@ -9,15 +9,14 @@ import json
 
 class TrouverJobCorrespondant:
     def __init__(self):
-        self.model_path = "./ModelCompare"
+        self.model_path = "./Model-Mini"
         self.nlp = spacy.load("fr_core_news_sm")
         
         if os.path.exists(self.model_path):
+            print("Chargement du model en memoire")
             self.model = SentenceTransformer(self.model_path)
         else:
-            print("Premier lancement : téléchargement du modèle...")
-            self.model = SentenceTransformer("all-MiniLM-L6-v2")
-            self.model.save(self.model_path)
+            raise FileNotFoundError(f"Le modèle IA est introuvable dans {self.model_path}...")
 
     def ExtraireOffreParPage(self,ApiKey,page,size):
         if not ApiKey:
@@ -122,10 +121,3 @@ if __name__ == '__main__':
         with open('offrePourTest.json','w') as f:
             json.dump(v,f,indent=4,ensure_ascii=False)
         break
-
-    
-""" Ce qui manque à Faire:
--   2. Backend
--   3. Dockerfile
--   4. Readme.md Explicatif
- """
