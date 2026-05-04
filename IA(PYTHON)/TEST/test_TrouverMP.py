@@ -1,5 +1,4 @@
 from TrouverMP import TrouverMeilleurPhrases
-import pytest
 
 def test_TrouverMeilleurPhrasesVide():
 
