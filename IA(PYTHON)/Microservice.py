@@ -1,9 +1,17 @@
 from fastapi import FastAPI,Request,HTTPException,status
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict
 from Similarité import TrouverJobCorrespondant
+from contextlib import asynccontextmanager
 
-app = FastAPI()
-objet = TrouverJobCorrespondant()
+
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    app.state.objet = TrouverJobCorrespondant()
+
+    yield
+
+    app.state.objet = None
+app = FastAPI(lifespan=lifespan)
 
 class ModelRequete(BaseModel):
     model_config = ConfigDict(strict=True,extra='forbid')
@@ -25,6 +33,7 @@ async def VerifIp(req:Request,etape_suivante):
 
 @app.post('/offres')
 async def root(body:ModelRequete):
+    objet = app.state.objet
     try:
         offreBrut = objet.ExtraireOffreParPage(page=body.page, size=body.size, ApiKey=body.apiKey)
         
@@ -37,7 +46,6 @@ async def root(body:ModelRequete):
         OffrePropre = objet.TrouverPhraseDescriptive(OffreCorrespond=comparerProfils)
         
         return OffrePropre
-        
     except KeyError:
         raise HTTPException(status_code=404, detail="Aucune offre correspondante trouvée.")
     except Exception as e:
