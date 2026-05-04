@@ -1,0 +1,9 @@
+requests
+python-dotenv
+scikit-learn
+sentence-transformers
+numpy
+spacy
+pytest
+
+#python -m spacy download fr_core_news_sm
