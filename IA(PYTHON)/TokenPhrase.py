@@ -3,7 +3,7 @@ def TokenisationPhrase(nlp,value):
     
     description = offre.get("descriptionPreview","")
     if not description:
-        return {} 
+        raise ValueError("Aucune Description")
 
     doc = nlp(description)
     PhrasePropre = {}
