@@ -14,6 +14,6 @@ def TokenisationPhrase(nlp,value):
                 motPropre.append(mot.lemma_.lower())
         
         if motPropre:
-            PhrasePropre[phrase] = motPropre
+            PhrasePropre[str(phrase)] = motPropre
     
     return PhrasePropre

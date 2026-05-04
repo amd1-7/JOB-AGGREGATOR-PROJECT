@@ -1,11 +1,10 @@
 from Similarité import TrouverJobCorrespondant
 from unittest.mock import MagicMock
-import pytest
 import numpy as np
 import json
 
 def test_ExtraireOffreParPage(mocker):
-    with open('ExempleReponse.json','r') as f:
+    with open('TEST/ExempleReponse.json','r') as f:
         contenu = json.load(f)
 
     mocker.patch('Similarité.spacy.load')
