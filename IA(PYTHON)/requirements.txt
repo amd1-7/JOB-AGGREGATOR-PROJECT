@@ -5,4 +5,8 @@ sentence-transformers
 numpy
 spacy
 pytest
+fastapi
+fastapi[standard]
+pydantic
+contextlib
 #python -m spacy download fr_core_news_sm
