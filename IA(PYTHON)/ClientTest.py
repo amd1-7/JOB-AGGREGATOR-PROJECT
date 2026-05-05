@@ -10,7 +10,7 @@ load_dotenv()
 def ClientTest(creerFichier:bool=False):
     body = {
         'apiKey':os.getenv('APIKEY'),
-        'size':50,
+        'size':100,
         "page":0,
         "intitule":"fullstack",
         "competence":['Angular','HTML5','Javascript','docker']
