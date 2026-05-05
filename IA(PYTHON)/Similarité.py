@@ -48,9 +48,6 @@ class TrouverJobCorrespondant:
     def ComparerProfils(self,skills:list,intitulé,allOffres):
         OffresCorrespond = {}
         for key,value in allOffres.items():
-            idOffre = value.get("id","")
-            if not idOffre:
-                raise ValueError("L'id n'existe pas ou n'est pas reconnu")
             Profession = value.get('profession',{})
             LangContent = Profession.get('langContent',{})
             English = LangContent.get('en',{})
@@ -75,11 +72,12 @@ class TrouverJobCorrespondant:
             compareSkilss = util.cos_sim(skillsEmb,skillsPosteEmb).detach().cpu().numpy().flatten()
 
 
-            if compareIntitulé[0] > 0.3 and compareSkilss.mean() > 0.2:
-                OffresCorrespond[key] = [value,{"id":idOffre}]
+            if compareIntitulé[0] > 0.20 and compareSkilss.mean() > 0.20:
+                OffresCorrespond[key] = [value,{"score":float((compareIntitulé[0] + compareSkilss.mean())/2)}]
         
         if not OffresCorrespond:
             raise KeyError("Aucune Offre ne correspond")
+        
         return OffresCorrespond
 
     def TrouverPhraseDescriptive(self,OffreCorrespond):
@@ -107,8 +105,12 @@ class TrouverJobCorrespondant:
                 valuee.append({"description":meilleurPhraseParOffre[keyy]})
                 OffrePropre[keyy] = valuee
         
-        return OffrePropre
-
+        OffrePropreFiltré = sorted(
+            OffrePropre.items(), 
+            key=lambda item: item[1][1]["score"], 
+            reverse=True
+        )
+        return {key: value for key, value in OffrePropreFiltré}
         
 
 if __name__ == '__main__':
@@ -120,4 +122,5 @@ if __name__ == '__main__':
     for k,v in data.items():
         with open('offrePourTest.json','w') as f:
             json.dump(v,f,indent=4,ensure_ascii=False)
+        print(len(data))
         break
