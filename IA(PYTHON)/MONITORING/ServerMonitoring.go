@@ -15,7 +15,7 @@ func ServerMonitoring() {
 	mux.Handle("/metrics", promhttp.Handler())
 
 	log.Printf("lancement du serveur .... \n")
-	if err := http.ListenAndServe(":9090", mux); err != nil {
+	if err := http.ListenAndServe(":9091", mux); err != nil {
 		log.Fatalf("Erreur du lancement du serveur: \n%v", err)
 	}
 }

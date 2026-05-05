@@ -7,12 +7,12 @@ import (
 func main() {
 
 	CPULoadAverageGauge := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name: "charge_supporté_cpu",
+		Name: "harge_supporte_cpu",
 		Help: "Nombre de processus en cours par rapport au nombre de coeur",
 	}, []string{"seuil_critique"})
 
 	RAMUsedGauge := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name: "ram-utilisé",
+		Name: "ram_utilise",
 		Help: "Pourcentage de la ram utilisé",
 	}, []string{"seuil_critique"})
 
