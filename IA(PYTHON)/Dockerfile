@@ -1,36 +1,16 @@
-FROM python:3.14.3-slim AS TEST
-
+FROM python:3.14.3-slim AS base
 WORKDIR /app
-
 COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && \
+    python -m spacy download fr_core_news_sm
 
-RUN pip install --no-cache-dir -r requirements.txt
-
-RUN python -m spacy download fr_core_news_sm
-
-COPY /TEST ./TEST/
-
-COPY TrouverMP.py TokenPhrase.py Similarité.py ./
-
+FROM base AS test
+COPY TEST/ ./TEST/
+COPY TrouverMP.py TokenPhrase.py Similarité.py RequeteApi.py ./
 RUN PYTHONPATH=. pytest TEST/
 
-
-FROM python:3.14.3-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-
-RUN pip install --no-cache-dir -r requirements.txt
-
-RUN python -m spacy download fr_core_news_sm
-
-COPY InstallerModel.py .
-
-RUN python3 InstallerModel.py
-
-COPY Similarité.py TokenPhrase.py TrouverMP.py Microservice.py ./
-
+FROM base AS final
+COPY Model-Mini/ ./Model-Mini/
+COPY Similarité.py TokenPhrase.py TrouverMP.py RequeteApi.py Microservice.py ./
 EXPOSE 8000
-
-CMD ["fastapi", "dev", "Microservice.py", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["fastapi", "run", "Microservice.py", "--host", "0.0.0.0", "--port", "8000"]
