@@ -217,6 +217,13 @@ PYTHONPATH=. pytest TEST/
 
 ---
 
+## BONUS (`MONITORING/`)
+Un outil en go de monitoring pour suivre les performances du conteneur Docker:
+
+- `PROMETHEUS`- Création de métrics promehteus pour suivre l'utilisation du cpu ainsi que la mémoire ram qui on le sait sera beaucoup utilisé par le modèle et les calculs
+
+- `GRAFANA`- Création de graphique pour suivre l'évolution des métrics.
+
 ## Installation locale
 
 ```bash
