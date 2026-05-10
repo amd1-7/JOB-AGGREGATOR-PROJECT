@@ -369,3 +369,6 @@ vite.config.ts.timestamp-*
 /IA(PYTHON)/ModelCompare
 /IA(PYTHON)/ExempleReponse.json
 /IA(PYTHON)/test.py
+
+#Certs
+*.pem

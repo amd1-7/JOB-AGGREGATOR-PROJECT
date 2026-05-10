@@ -22,6 +22,7 @@ def ClientTest(creerFichier:bool=False):
         if creerFichier:
             with open('Client.json','w') as f:
                 json.dump(reponse.json(),f,indent=2,ensure_ascii=False)
+                print(len(reponse.json()))
                 return
         print(reponse.json())
         return

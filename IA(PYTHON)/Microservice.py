@@ -11,7 +11,7 @@ async def lifespan(app:FastAPI):
     yield
 
     app.state.objet = None
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(lifespan=lifespan,title="MicroService-IA")
 
 class ModelRequete(BaseModel):
     model_config = ConfigDict(strict=True,extra='forbid')
