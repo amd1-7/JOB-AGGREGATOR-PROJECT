@@ -44,9 +44,9 @@ async def VerifToken(req:Request,etape_suivante):
     try:
         jwt.decode(token,os.getenv('ClésPublic').strip(),algorithms='ES256')
     except jwt.ExpiredSignatureError:
-        return HTTPException(detail='token expiré',status_code=401)
+        return HTTPException(detail='token expiré',status_code=status.HTTP_401_UNAUTHORIZED)
     except jwt.InvalidTokenError:
-        return HTTPException(detail='token invalide',status_code=401)
+        return HTTPException(detail='token invalide',status_code=status.HTTP_401_UNAUTHORIZED)
     
     return await etape_suivante(req)
 
@@ -67,7 +67,7 @@ async def root(body:ModelRequete):
         
         return OffrePropre
     except KeyError:
-        raise HTTPException(status_code=404, detail="Aucune offre correspondante trouvée.")
+        raise HTTPException(status_code=status.HTTP_204_NO_CONTENT, detail="Aucune offre correspondante trouvée.")
     except Exception as e:
         print(f"DEBUG SERVEUR - Erreur: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
