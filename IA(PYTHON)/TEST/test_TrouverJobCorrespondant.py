@@ -37,7 +37,7 @@ def test_ComparerProfils(mocker):
     mocker.patch('os.path.exists', return_value=True)
 
     mock_tensor = MagicMock()
-    mock_tensor.detach().cpu().numpy().flatten.return_value = np.array([0.9])
+    mock_tensor.__getitem__(0).detach().cpu().numpy.return_value = np.array([0.9])
 
     mocker.patch('Similarité.util.cos_sim',return_value=mock_tensor)
 
@@ -77,7 +77,7 @@ def test_TrouverPhraseDescriptive(mocker):
     "offre 1": [
         {
             "descriptionPreview": "Concepteur-développeur confirmé, vous disposez d'au moins 2 ans d'expériences en développement en Java.\nNous recherchons des développeurs passionnés qui se démarquent par leur culture technologique, leur esprit d’équipe et leur pragmatisme.\nNous offrons un environnement bienveillant où le partage est une valeur clé tant entre nous qu'envers la communauté open source.\nAu sein d'une équipe, vos miss"
-        }
+        },{'score':0.6}
     ]
     }
     objet = TrouverJobCorrespondant()
