@@ -1,13 +1,29 @@
 from dotenv import load_dotenv
+import datetime
 import argparse
 import requests
 import json
 import time
+import jwt
 import os
 
 load_dotenv()
 
 def ClientTest(creerFichier:bool=False):
+    
+    cléPrivée = os.getenv('CésPrivée')
+
+    payload = {
+            'iss':"client-test",
+            'exp':datetime.datetime.now() + datetime.timedelta(milliseconds=17)
+        }
+    
+    token = jwt.encode(payload,cléPrivée,algorithm='ES256')
+
+    headers = {
+        'authorization':f'Bearer {token}'
+        }
+
     body = {
         'apiKey':os.getenv('APIKEY'),
         'size':100,
@@ -16,7 +32,7 @@ def ClientTest(creerFichier:bool=False):
         "competence":['Angular','HTML5','Javascript','docker']
         }
     try:
-        reponse = requests.post(url='http://localhost:8000/offres',json=body)
+        reponse = requests.post(url='http://localhost:8000/offres',json=body,headers=headers)
         reponse.raise_for_status()
 
         if creerFichier:

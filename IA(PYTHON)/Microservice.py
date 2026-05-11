@@ -2,6 +2,11 @@ from fastapi import FastAPI,Request,HTTPException,status
 from pydantic import BaseModel,ConfigDict
 from Similarité import TrouverJobCorrespondant
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
+import jwt
+import os
+
+load_dotenv()
 
 
 @asynccontextmanager
@@ -30,6 +35,21 @@ async def VerifIp(req:Request,etape_suivante):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
     
     return await etape_suivante(req)
+
+@app.middleware("http")
+async def VerifToken(req:Request,etape_suivante):
+    headers = req.headers
+    token = headers.get('authorization','').split(' ')[1]
+
+    try:
+        jwt.decode(token,os.getenv('ClésPublic').strip(),algorithms='ES256')
+    except jwt.ExpiredSignatureError:
+        return HTTPException(detail='token expiré',status_code=401)
+    except jwt.InvalidTokenError:
+        return HTTPException(detail='token invalide',status_code=401)
+    
+    return await etape_suivante(req)
+
 
 @app.post('/offres')
 async def root(body:ModelRequete):
