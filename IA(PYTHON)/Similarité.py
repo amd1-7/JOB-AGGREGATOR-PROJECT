@@ -45,38 +45,49 @@ class TrouverJobCorrespondant:
         except Exception as e:
             raise e
     
-    def ComparerProfils(self,skills:list,intitulé,allOffres):
-        OffresCorrespond = {}
-        for key,value in allOffres.items():
-            Profession = value.get('profession',{})
-            LangContent = Profession.get('langContent',{})
-            English = LangContent.get('en',{})
-            intituléPoste = English.get('displayName',"")
+    def ComparerProfils(self, skills: list, intitulé: str, allOffres: dict):
+        skills_candidat_str = " ".join(skills) if skills else ""
+        intitulé_emb = self.model.encode(intitulé)
+        skills_emb = self.model.encode(skills_candidat_str)
 
-            allSkills = value.get('skillsList',{})
-            skillsList = []
-            for i in allSkills:
-                skillsList.append(i.get('name',""))
-            
-            skillsPoste = " ".join([x for x in skillsList])
+        cles_offres = []
+        intitules_postes = []
+        skills_postes = []
 
-            if not skills and not intituléPoste:
+        for key, value in allOffres.items():
+            Profession = value.get('profession', {})
+            English = Profession.get('langContent', {}).get('en', {})
+            intitule_poste = English.get('displayName', "")
+
+            allSkills = value.get('skillsList', [])
+            skills_poste = " ".join([s.get('name', "") for s in allSkills])
+
+            if not skills_poste and not intitule_poste:
                 continue
-            intituléPosteEmb = self.model.encode(intituléPoste)
-            skillsPosteEmb = self.model.encode(skillsPoste)
-            
-            intituléEmb = self.model.encode(intitulé)
-            skillsEmb = self.model.encode(skills)
 
-            compareIntitulé = util.cos_sim(intituléEmb,intituléPosteEmb).detach().cpu().numpy().flatten()
-            compareSkilss = util.cos_sim(skillsEmb,skillsPosteEmb).detach().cpu().numpy().flatten()
+            cles_offres.append(key)
+            intitules_postes.append(intitule_poste)
+            skills_postes.append(skills_poste)
 
+        if not cles_offres:
+            raise KeyError("Aucune offre valide à comparer.")
 
-            if compareIntitulé[0] > 0.20 and compareSkilss.mean() > 0.20:
-                OffresCorrespond[key] = [value,{"score":float((compareIntitulé[0] + compareSkilss.mean())/2)}]
+        intitules_postes_emb = self.model.encode(intitules_postes)
+        skills_postes_emb = self.model.encode(skills_postes)
+        compare_intitules = util.cos_sim(intitulé_emb, intitules_postes_emb)[0].detach().cpu().numpy()
+        compare_skills = util.cos_sim(skills_emb, skills_postes_emb)[0].detach().cpu().numpy()
+
+        OffresCorrespond = {}
+        for idx, key in enumerate(cles_offres):
+            score_intitule = compare_intitules[idx]
+            score_skills = compare_skills[idx]
+
+            if score_intitule > 0.20 and score_skills > 0.20:
+                score_final = float((score_intitule + score_skills) / 2)
+                OffresCorrespond[key] = [allOffres[key], {"score": score_final}]
         
         if not OffresCorrespond:
-            raise KeyError("Aucune Offre ne correspond")
+            raise KeyError("Aucune Offre ne correspond aux critères de similarité.")
         
         return OffresCorrespond
 
