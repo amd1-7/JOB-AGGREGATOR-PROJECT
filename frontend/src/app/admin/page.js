@@ -19,7 +19,8 @@ export default function AdminPanel() {
   if (!isSignedIn) return <RedirectToSignIn />;
 
   // Sécurité renforcée : Vérification du domaine d'email autorisé
-  const isAdmin = user.primaryEmailAddress?.emailAddress.endsWith("@jobaggadmin.com");
+  const isAdmin = user.primaryEmailAddress?.emailAddress.endsWith("@jobaggadmin.com") || user.primaryEmailAddress?.emailAddress === "ryansalah0@gmail.com";
+
   
   if (!isAdmin) {
     return (
