@@ -3,6 +3,7 @@ from TrouverMP import TrouverMeilleurPhrases
 from TokenPhrase import TokenisationPhrase
 from dotenv import load_dotenv
 import requests
+from geopy.distance import geodesic
 import os
 import spacy
 import json
@@ -122,16 +123,18 @@ class TrouverJobCorrespondant:
             reverse=True
         )
         return {key: value for key, value in OffrePropreFiltré}
-        
+    
+    def TrieParLieu(self,LocCandidiat:tuple,distanceSouhaité:float,OffrePropre:dict):
+        offreTrié = {}
+        for key,value in OffrePropre.items():
+            coordonnée = value.get('_geoloc','')
+            latitude = coordonnée[0]
+            longitude = coordonnée[1]
+            position = (latitude,longitude)
 
-if __name__ == '__main__':
-    load_dotenv()
-    Outil = TrouverJobCorrespondant()
-    OFFRE = Outil.ExtraireOffreParPage(ApiKey=os.getenv('APIKEY'),page=0,size=200)
-    print(OFFRE["offre 1"])
-    data = Outil.ComparerProfils(skills=["Javascript","NodeJS","Docker","Angular","Java","React"],intitulé="full-stack",allOffres=OFFRE)
-    for k,v in data.items():
-        with open('offrePourTest.json','w') as f:
-            json.dump(v,f,indent=4,ensure_ascii=False)
-        print(len(data))
-        break
+            distance = geodesic(position,LocCandidiat).kilometers
+
+            if distance < distanceSouhaité:
+                offreTrié[key] = value
+        
+        return offreTrié
