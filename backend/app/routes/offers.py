@@ -1,3 +1,7 @@
+import json
+import re
+from html import unescape
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 import httpx
 
@@ -15,7 +19,7 @@ async def search_offers(
     skills: str = Query(..., description="Compétences séparées par des virgules, ex: React,Python"),
     title: str = Query(..., description="Intitulé du poste, ex: fullstack"),
     page: int = Query(0, ge=0),
-    size: int = Query(20, ge=1, le=100),
+    size: int = Query(100, ge=1, le=200),
     _: dict = Depends(get_current_user),
 ):
     payload = {
@@ -27,10 +31,48 @@ async def search_offers(
     }
     try:
         async with httpx.AsyncClient() as client:
-            resp = await client.post(f"{settings.ia_url}/offres", json=payload, timeout=30.0)
+            resp = await client.post(
+                f"{settings.ia_url}/offres",
+                json=payload,
+                headers={"Authorization": f"Bearer {settings.ia_secret}"},
+                timeout=120.0,
+            )
             resp.raise_for_status()
             return resp.json()
     except httpx.HTTPStatusError as e:
         raise HTTPException(status_code=e.response.status_code, detail=e.response.text)
     except httpx.RequestError:
         raise HTTPException(status_code=503, detail="Service IA indisponible")
+
+
+@router.get("/detail")
+async def get_offer_detail(
+    job_id: str = Query(..., description="seoAlias de l'offre WeLoveDevs"),
+    _: dict = Depends(get_current_user),
+):
+    try:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
+            resp = await client.get(
+                f"https://welovedevs.com/app/job/{job_id}",
+                headers={"User-Agent": "Mozilla/5.0 (compatible; JobAggregator/1.0)"},
+                timeout=10.0,
+            )
+            resp.raise_for_status()
+
+        match = re.search(
+            r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>',
+            resp.text,
+            re.DOTALL,
+        )
+        if match:
+            data = json.loads(match.group(1))
+            raw_desc = data.get("description", "")
+            clean = re.sub(r"<[^>]+>", " ", raw_desc)
+            clean = re.sub(r"\s{2,}", "\n", unescape(clean)).strip()
+            return {"description": clean or None}
+
+        return {"description": None}
+    except httpx.HTTPStatusError:
+        raise HTTPException(status_code=404, detail="Offre introuvable")
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="Service WeLoveDevs indisponible")
