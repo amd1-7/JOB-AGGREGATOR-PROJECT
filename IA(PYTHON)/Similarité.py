@@ -6,7 +6,6 @@ import requests
 from geopy.distance import geodesic
 import os
 import spacy
-import json
 
 class TrouverJobCorrespondant:
     def __init__(self):
@@ -124,17 +123,23 @@ class TrouverJobCorrespondant:
         )
         return {key: value for key, value in OffrePropreFiltré}
     
-    def TrieParLieu(self,LocCandidiat:tuple,distanceSouhaité:float,OffrePropre:dict):
-        offreTrié = {}
-        for key,value in OffrePropre.items():
-            coordonnée = value.get('_geoloc','')
-            latitude = coordonnée[0]
-            longitude = coordonnée[1]
+    def TrieParLieu(self,LocCandidiat:tuple,distanceSouhaité:float,Offre:dict):
+        offrePropre = {}
+        for key,value in Offre.items():
+            geoloc = value[0].get('_geoloc')
+            if not geoloc:
+                continue
+            coordonnée = value[0].get('_geoloc','')[0]
+            latitude = coordonnée['lat']
+            longitude = coordonnée['lng']
             position = (latitude,longitude)
 
             distance = geodesic(position,LocCandidiat).kilometers
 
             if distance < distanceSouhaité:
-                offreTrié[key] = value
-        
+                value.append({'distance':distance})
+                offrePropre[key] = value
+        offreTrié = dict(sorted(
+                        offrePropre.items(),
+                        key=lambda item: item[1][3]['distance']))
         return offreTrié
