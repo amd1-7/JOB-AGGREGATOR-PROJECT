@@ -1,5 +1,9 @@
 "use client";
+<<<<<<< HEAD
+import React, { useState, useEffect } from 'react';
+=======
 import React, { useState } from 'react';
+>>>>>>> bafb5e1cc40263f7469353a891cd653a443e760e
 import Link from 'next/link';
 import { UserButton, SignInButton, useUser } from "@clerk/nextjs";
 import { useVoice } from "./hooks/useVoice";
