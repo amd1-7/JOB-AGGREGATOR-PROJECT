@@ -2,8 +2,8 @@ import json
 import re
 from html import unescape
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
 import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.config import settings
 from app.deps import get_current_user

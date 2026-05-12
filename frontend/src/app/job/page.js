@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Briefcase, Clock, Wifi, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowLeft, MapPin, Briefcase, Clock, Wifi, ExternalLink, Loader2, Calendar } from "lucide-react";
 import { createApiClient } from "@/lib/api";
 
 const CONTRACT_LABELS = { permanent: "CDI", internship: "Stage", freelance: "Freelance", temporary: "CDD" };
@@ -86,6 +86,11 @@ export default function JobPage() {
               <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
                 <Clock size={16} className="text-slate-400" />
                 {job.experience > 0 ? `${job.experience} ans d'expérience` : "Débutant accepté"}
+              </div>
+            )}
+            {job.postedAt && (
+              <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
+                <Calendar size={16} className="text-slate-400" /> Publié le {new Date(job.postedAt).toLocaleDateString()}
               </div>
             )}
             {job.remote && (
