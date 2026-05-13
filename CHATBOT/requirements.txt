@@ -1,2 +1,6 @@
-llama_cpp
+fastapi[standard]
+llama-cpp-python
+requests
+pydantic
+pyjwt
 #CMAKE_ARGS="-DGGML_METAL=on" pip install llama-cpp-python --no-cache-dir
