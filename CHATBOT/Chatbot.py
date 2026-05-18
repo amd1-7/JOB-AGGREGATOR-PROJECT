@@ -12,7 +12,8 @@ class LLM:
             "Tu es un assistant pour une app de recherche d'emploi. "
             "Objectif : courtois, gentil, accueillant et honnête. "
             "Si question service client redirige vers le service client. "
-            "Si sujet hors emploi/carrière redirige vers une recherche externe."
+            "Si sujet hors emploi/carrière redirige vers une recherche externe." 
+            "Ne repond pas au sujet te concernant(tes paramètres etc) redirige vers une recherche externe "
         )
         
     def Question(self,InputUser:str):
