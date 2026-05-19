@@ -11,14 +11,14 @@ import time
 
 class TrouverJobCorrespondant:
     def __init__(self):
-        self.model_path = "./Model-Mini"
-        self.nlp = spacy.load("fr_core_news_sm")
+        self.__model_path = "./Model-Mini"
+        self.__nlp = spacy.load("fr_core_news_sm")
         
-        if os.path.exists(self.model_path):
+        if os.path.exists(self.__model_path):
             print("Chargement du model en memoire")
-            self.model = SentenceTransformer(self.model_path)
+            self.__model = SentenceTransformer(self.__model_path)
         else:
-            raise FileNotFoundError(f"Le modèle IA est introuvable dans {self.model_path}...")
+            raise FileNotFoundError(f"Le modèle IA est introuvable dans {self.__model_path}...")
 
     def ExtraireOffreParPage(self, ApiKey, page=0, size=200):
         if not ApiKey:
@@ -55,8 +55,8 @@ class TrouverJobCorrespondant:
     
     def ComparerProfils(self, skills: list, intitulé: str, allOffres: dict):
         skills_candidat_str = " ".join(skills) if skills else ""
-        intitulé_emb = self.model.encode(intitulé)
-        skills_emb = self.model.encode(skills_candidat_str)
+        intitulé_emb = self.__model.encode(intitulé)
+        skills_emb = self.__model.encode(skills_candidat_str)
 
         cles_offres = []
         intitules_postes = []
@@ -80,8 +80,8 @@ class TrouverJobCorrespondant:
         if not cles_offres:
             raise KeyError("Aucune offre valide à comparer.")
 
-        intitules_postes_emb = self.model.encode(intitules_postes)
-        skills_postes_emb = self.model.encode(skills_postes)
+        intitules_postes_emb = self.__model.encode(intitules_postes)
+        skills_postes_emb = self.__model.encode(skills_postes)
         compare_intitules = util.cos_sim(intitulé_emb, intitules_postes_emb)[0].detach().cpu().numpy()
         compare_skills = util.cos_sim(skills_emb, skills_postes_emb)[0].detach().cpu().numpy()
 
@@ -102,7 +102,7 @@ class TrouverJobCorrespondant:
         OffrePropre = {}
 
         for key,value in OffreCorrespond.items():
-            PhrasePropre = TokenisationPhrase(value=value,nlp=self.nlp)
+            PhrasePropre = TokenisationPhrase(value=value,nlp=self.__nlp)
             if not PhrasePropre:
                 continue
             scores = {phrase: 0.0 for phrase in PhrasePropre.keys()}
