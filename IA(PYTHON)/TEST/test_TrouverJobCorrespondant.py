@@ -1,5 +1,6 @@
 from Similarité import TrouverJobCorrespondant
 from unittest.mock import MagicMock
+from geopy.distance import geodesic
 import numpy as np
 import json
 
@@ -84,3 +85,33 @@ def test_TrouverPhraseDescriptive(mocker):
     resultatTest = objet.TrouverPhraseDescriptive(OffreCorrespond=contenu)
 
     assert resultatTest["offre 1"][-1]['description']
+
+def test_TrieParLieu(mocker):
+    mocker.patch('Similarité.spacy.load')
+    mocker.patch('Similarité.SentenceTransformer')
+    mocker.patch('os.path.exists', return_value=True)
+    
+    mocker_Distance = MagicMock()
+    mocker_Distance.kilometers = 10.5
+
+    mocker.patch('Similarité.geodesic',return_value=mocker_Distance)
+
+    contenu = {
+        "offre 1": [
+            {
+                "_geoloc": [{"lat": 48.8397, "lng": 2.2399}] # Coordonnées Boulogne
+            },
+            {"score": 0.8},
+            {"description": "Une superbe opportunité technique"}
+        ]
+    }
+
+    objet = TrouverJobCorrespondant()
+    resultatTest = objet.TrieParLieu(
+        LocCandidiat=(48.8566, 2.3522), 
+        distanceSouhaité=50, 
+        Offre=contenu
+        )
+
+    assert "offre 1" in resultatTest
+    assert resultatTest["offre 1"][3]['distance'] == 10.5
