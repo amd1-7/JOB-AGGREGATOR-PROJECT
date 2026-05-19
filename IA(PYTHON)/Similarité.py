@@ -6,6 +6,8 @@ import requests
 from geopy.distance import geodesic
 import os
 import spacy
+import json
+import time
 
 class TrouverJobCorrespondant:
     def __init__(self):
@@ -18,32 +20,38 @@ class TrouverJobCorrespondant:
         else:
             raise FileNotFoundError(f"Le modèle IA est introuvable dans {self.model_path}...")
 
-    def ExtraireOffreParPage(self,ApiKey,page,size):
+    def ExtraireOffreParPage(self, ApiKey, page=0, size=200):
         if not ApiKey:
             raise ValueError("Aucune clé API detectée")
+        headers = {"X-API-Key": ApiKey}
         Alloffres = {}
-        headers = {
-        "X-API-Key":ApiKey
-        }
-        
-        query = {
-            "size":size,
-            "page":page
-            }
-        
-        try:
-            reponse = requests.get(url="https://epi-api.welovedevs.com/v1",headers=headers,params=query)
-            reponse.raise_for_status()
+        index = 0
+        current_page = 0
+        page_size = 200
 
-            offres = reponse.json().get('values',[])
-            if offres:
-                for index, offre in enumerate(offres):
-                    Alloffres[f'offre {index+1}'] = offre
-            if not Alloffres:
-                raise ValueError("Aucune offre récupérée")
-            return Alloffres
-        except Exception as e:
-            raise e
+        while True:
+            reponse = requests.get(
+                url="https://epi-api.welovedevs.com/v1",
+                headers=headers,
+                params={"size": page_size, "page": current_page},
+            )
+            reponse.raise_for_status()
+            data = reponse.json()
+            offres = data.get("values", [])
+            total = data.get("totalCount", 0)
+
+            for offre in offres:
+                index += 1
+                Alloffres[f"offre {index}"] = offre
+
+            current_page += 1
+            if index >= total or not offres:
+                break
+            time.sleep(1)
+
+        if not Alloffres:
+            raise ValueError("Aucune offre récupérée")
+        return Alloffres
     
     def ComparerProfils(self, skills: list, intitulé: str, allOffres: dict):
         skills_candidat_str = " ".join(skills) if skills else ""
@@ -82,12 +90,8 @@ class TrouverJobCorrespondant:
             score_intitule = compare_intitules[idx]
             score_skills = compare_skills[idx]
 
-            if score_intitule > 0.20 and score_skills > 0.20:
-                score_final = float((score_intitule + score_skills) / 2)
-                OffresCorrespond[key] = [allOffres[key], {"score": score_final}]
-        
-        if not OffresCorrespond:
-            raise KeyError("Aucune Offre ne correspond aux critères de similarité.")
+            score_final = float((score_intitule + score_skills) / 2)
+            OffresCorrespond[key] = [allOffres[key], {"score": score_final}]
         
         return OffresCorrespond
 
