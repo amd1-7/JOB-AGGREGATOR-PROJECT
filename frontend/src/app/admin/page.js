@@ -102,7 +102,7 @@ export default function AdminPanel() {
           <button
             onClick={() => setTab("offers")}
             className={`w-full flex items-center gap-3 text-[10px] font-black p-4 rounded-xl uppercase tracking-widest transition-all ${
-              tab === "offers" ? "bg-blue-500/10 text-blue-400 border-l-4 border-blue-500" : "text-slate-500 hover:text-white"
+              tab === "offers" ? "bg-blue-500/10 text-blue-400 border-l-4 border-blue-500" : "text-slate-300 hover:text-white"
             }`}
           >
             <Briefcase size={16} /> Offres
@@ -110,13 +110,13 @@ export default function AdminPanel() {
           <button
             onClick={() => setTab("users")}
             className={`w-full flex items-center gap-3 text-[10px] font-black p-4 rounded-xl uppercase tracking-widest transition-all ${
-              tab === "users" ? "bg-blue-500/10 text-blue-400 border-l-4 border-blue-500" : "text-slate-500 hover:text-white"
+              tab === "users" ? "bg-blue-500/10 text-blue-400 border-l-4 border-blue-500" : "text-slate-300 hover:text-white"
             }`}
           >
             <Users size={16} /> Utilisateurs
           </button>
         </nav>
-        <Link href="/" className="flex items-center gap-3 text-[10px] font-black text-red-400 p-4 mt-auto hover:bg-red-500/10 rounded-xl transition-all uppercase tracking-widest">
+        <Link href="/" className="flex items-center gap-3 text-[10px] font-black text-red-300 p-4 mt-auto hover:bg-red-500/10 rounded-xl transition-all uppercase tracking-widest">
           <LogOut size={16} /> Exit_Portal
         </Link>
       </aside>
@@ -138,7 +138,7 @@ export default function AdminPanel() {
         {tab === "offers" && (
           <>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-sm font-black uppercase tracking-widest text-slate-500">Liste des offres en BDD</h2>
+              <h2 className="text-sm font-black uppercase tracking-widest text-slate-700">Liste des offres en BDD</h2>
               <button
                 onClick={() => ingestM.mutate()}
                 disabled={ingestM.isPending}
@@ -162,15 +162,15 @@ export default function AdminPanel() {
 
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               {offersQ.isLoading ? (
-                <div className="p-8 text-slate-400 text-xs font-bold uppercase tracking-widest text-center">Chargement...</div>
+                <div className="p-8 text-slate-600 text-xs font-bold uppercase tracking-widest text-center">Chargement...</div>
               ) : offers.length === 0 ? (
-                <div className="p-8 text-slate-400 text-xs font-bold uppercase tracking-widest text-center">
+                <div className="p-8 text-slate-600 text-xs font-bold uppercase tracking-widest text-center">
                   Aucune offre en BDD. Clique sur Re-Ingest_WLV pour les charger.
                 </div>
               ) : (
                 <table className="w-full">
                   <thead className="bg-slate-50 border-b border-slate-200">
-                    <tr className="text-left text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                    <tr className="text-left text-[9px] font-black text-slate-600 uppercase tracking-widest">
                       <th className="p-4">Titre</th>
                       <th className="p-4">Entreprise</th>
                       <th className="p-4">Contrat</th>
@@ -185,9 +185,9 @@ export default function AdminPanel() {
                       <tr key={o.id} className="border-b border-slate-100 text-sm">
                         <td className="p-4 font-bold text-slate-900">{o.title}</td>
                         <td className="p-4 text-slate-600">{o.company}</td>
-                        <td className="p-4 text-slate-500 text-xs uppercase">{o.contract_type ?? "—"}</td>
-                        <td className="p-4 text-slate-500 text-xs">{o.location ?? "—"}</td>
-                        <td className="p-4 text-slate-400 text-xs">{o.posted_at ? new Date(o.posted_at).toLocaleDateString() : "—"}</td>
+                        <td className="p-4 text-slate-700 text-xs uppercase">{o.contract_type ?? "—"}</td>
+                        <td className="p-4 text-slate-700 text-xs">{o.location ?? "—"}</td>
+                        <td className="p-4 text-slate-600 text-xs">{o.posted_at ? new Date(o.posted_at).toLocaleDateString() : "—"}</td>
                         <td className="p-4">
                           <span className={`text-[9px] font-black px-2 py-1 rounded-md uppercase tracking-wide ${o.is_hidden ? "bg-red-50 text-red-600" : "bg-green-50 text-green-700"}`}>
                             {o.is_hidden ? "Caché" : "Visible"}
@@ -196,7 +196,8 @@ export default function AdminPanel() {
                         <td className="p-4">
                           <button
                             onClick={() => hideM.mutate(o.id)}
-                            className="text-slate-400 hover:text-blue-600 transition-colors"
+                            aria-label={o.is_hidden ? `Rendre visible ${o.title}` : `Cacher ${o.title}`}
+                            className="text-slate-600 hover:text-blue-600 transition-colors"
                             title={o.is_hidden ? "Rendre visible" : "Cacher"}
                           >
                             {o.is_hidden ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -214,11 +215,11 @@ export default function AdminPanel() {
         {tab === "users" && (
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             {usersQ.isLoading ? (
-              <div className="p-8 text-slate-400 text-xs font-bold uppercase tracking-widest text-center">Chargement...</div>
+              <div className="p-8 text-slate-600 text-xs font-bold uppercase tracking-widest text-center">Chargement...</div>
             ) : (
               <table className="w-full">
                 <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr className="text-left text-[9px] font-black text-slate-400 uppercase tracking-widest">
+                  <tr className="text-left text-[9px] font-black text-slate-600 uppercase tracking-widest">
                     <th className="p-4">Email</th>
                     <th className="p-4">Rôle</th>
                     <th className="p-4">Clerk ID</th>
@@ -234,7 +235,7 @@ export default function AdminPanel() {
                           {u.role}
                         </span>
                       </td>
-                      <td className="p-4 text-slate-400 text-xs font-mono">{u.clerk_id?.slice(0, 16)}...</td>
+                      <td className="p-4 text-slate-600 text-xs font-mono">{u.clerk_id?.slice(0, 16)}...</td>
                       <td className="p-4">
                         {u.id !== me.id && (
                           <button
@@ -260,7 +261,7 @@ export default function AdminPanel() {
 function StatCard({ label, value }) {
   return (
     <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-      <p className="text-[10px] font-black text-slate-400 uppercase mb-2 tracking-widest">{label}</p>
+      <p className="text-[10px] font-black text-slate-600 uppercase mb-2 tracking-widest">{label}</p>
       <p className="text-4xl font-black text-slate-900 italic">{value}</p>
     </div>
   );

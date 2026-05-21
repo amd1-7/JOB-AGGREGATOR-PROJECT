@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useAuth } from "@clerk/nextjs";
 import { createApiClient } from "@/lib/api";
 
@@ -16,5 +16,8 @@ export function useOffers({ skills, title, enabled = true }) {
       return data;
     },
     enabled: enabled && !!skills && !!title,
+    // Garde les anciennes données visibles pendant qu'une nouvelle clé charge
+    // (évite le flash "Analyse en cours" en revenant sur la page)
+    placeholderData: keepPreviousData,
   });
 }

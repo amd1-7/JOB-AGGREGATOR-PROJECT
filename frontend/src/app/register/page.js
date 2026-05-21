@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 export default function Register() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center p-6">
-      <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-blue-600 mb-10 uppercase tracking-widest transition-all">
+      <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-600 hover:text-blue-600 mb-10 uppercase tracking-widest transition-all">
         <ArrowLeft size={16} /> Back_to_Home
       </Link>
       

@@ -1,13 +1,24 @@
 "use client";
 import { useState, useEffect } from "react";
 
+function readProfile() {
+  if (typeof window === "undefined") return null;
+  try {
+    const stored = localStorage.getItem("userProfile");
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useProfile() {
-  const [profile, setProfile] = useState(null);
+  // Lazy init : lit localStorage AU PREMIER render (et pas via useEffect).
+  // Évite que la queryKey React Query change après le mount.
+  const [profile, setProfile] = useState(readProfile);
   const [loaded, setLoaded] = useState(false);
 
+  // On marque "loaded=true" après mount pour ne pas casser l'hydratation SSR.
   useEffect(() => {
-    const stored = localStorage.getItem("userProfile");
-    if (stored) setProfile(JSON.parse(stored));
     setLoaded(true);
   }, []);
 

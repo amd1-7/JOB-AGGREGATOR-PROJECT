@@ -48,11 +48,11 @@ export default function JobPage() {
       {/* Header */}
       <div className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center gap-4">
-          <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-blue-600 transition-all uppercase tracking-widest">
+          <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-700 hover:text-blue-600 transition-all uppercase tracking-widest">
             <ArrowLeft size={16} /> Retour
           </Link>
           <span className="text-slate-200">|</span>
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">{job.title}</span>
+          <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest truncate">{job.title}</span>
         </div>
       </div>
 
@@ -74,23 +74,23 @@ export default function JobPage() {
           <div className="flex flex-wrap gap-6 mt-8">
             {job.location && (
               <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
-                <MapPin size={16} className="text-slate-400" /> {job.location}
+                <MapPin size={16} className="text-slate-600" /> {job.location}
               </div>
             )}
             {job.salary && (
               <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
-                <Briefcase size={16} className="text-slate-400" /> {job.salary}
+                <Briefcase size={16} className="text-slate-600" /> {job.salary}
               </div>
             )}
             {job.experience != null && (
               <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
-                <Clock size={16} className="text-slate-400" />
+                <Clock size={16} className="text-slate-600" />
                 {job.experience > 0 ? `${job.experience} ans d'expérience` : "Débutant accepté"}
               </div>
             )}
             {job.postedAt && (
               <div className="flex items-center gap-2 text-sm text-slate-600 font-medium">
-                <Calendar size={16} className="text-slate-400" /> Publié le {new Date(job.postedAt).toLocaleDateString()}
+                <Calendar size={16} className="text-slate-600" /> Publié le {new Date(job.postedAt).toLocaleDateString()}
               </div>
             )}
             {job.remote && (
@@ -109,7 +109,7 @@ export default function JobPage() {
         {/* Compétences */}
         {job.fullTags?.length > 0 && (
           <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
-            <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-5">Compétences recherchées</h2>
+            <h2 className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-5">Compétences recherchées</h2>
             <div className="flex flex-wrap gap-2">
               {job.fullTags.map((tag, i) => (
                 <span key={`${tag}-${i}`} className="text-xs font-black bg-slate-100 text-slate-700 px-4 py-2 rounded-xl uppercase tracking-wide">
@@ -122,9 +122,9 @@ export default function JobPage() {
 
         {/* Description */}
         <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
-          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-5">Description du poste</h2>
+          <h2 className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-5">Description du poste</h2>
           {loadingDesc ? (
-            <div className="flex items-center gap-2 text-slate-400 text-sm font-bold uppercase tracking-widest">
+            <div className="flex items-center gap-2 text-slate-600 text-sm font-bold uppercase tracking-widest">
               <Loader2 size={16} className="animate-spin" /> Chargement...
             </div>
           ) : (

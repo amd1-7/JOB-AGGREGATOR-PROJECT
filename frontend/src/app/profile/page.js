@@ -74,7 +74,7 @@ export default function ProfilePage() {
           <Link href="/" className="text-xl font-black text-blue-600 tracking-tighter uppercase italic flex items-center gap-2">
             <Zap size={20} fill="currentColor" /> JOB_AGGREGATOR
           </Link>
-          <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-blue-600 transition-all uppercase tracking-widest">
+          <Link href="/" className="flex items-center gap-2 text-[10px] font-black text-slate-600 hover:text-blue-600 transition-all uppercase tracking-widest">
             <ArrowLeft size={14} /> Retour
           </Link>
         </div>
@@ -85,14 +85,14 @@ export default function ProfilePage() {
         {/* Titre */}
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tight text-slate-900">Mon_Profil</h1>
-          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-2">
+          <p className="text-slate-600 text-xs font-bold uppercase tracking-widest mt-2">
             Tes compétences servent à calculer le score de compatibilité avec chaque offre
           </p>
         </div>
 
         {/* Poste recherché */}
         <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm space-y-4">
-          <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <label className="block text-[10px] font-black text-slate-600 uppercase tracking-widest">
             Poste recherché
           </label>
           <input
@@ -100,13 +100,14 @@ export default function ProfilePage() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="ex: Développeur Fullstack, DevOps, Data Engineer..."
+            aria-label="Poste recherché"
             className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all"
           />
         </div>
 
         {/* Compétences */}
         <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm space-y-5">
-          <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">
+          <label className="block text-[10px] font-black text-slate-600 uppercase tracking-widest">
             Mes compétences
           </label>
 
@@ -115,7 +116,11 @@ export default function ProfilePage() {
             {skills.map((skill) => (
               <span key={skill} className="flex items-center gap-1.5 bg-blue-600 text-white text-[10px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wide">
                 {skill}
-                <button onClick={() => removeSkill(skill)} className="hover:text-blue-200 transition-colors">
+                <button
+                  onClick={() => removeSkill(skill)}
+                  aria-label={`Retirer la compétence ${skill}`}
+                  className="hover:text-blue-200 transition-colors"
+                >
                   <X size={10} />
                 </button>
               </span>
@@ -127,13 +132,14 @@ export default function ProfilePage() {
               onKeyDown={handleInputKeyDown}
               onBlur={() => input.trim() && addSkill(input)}
               placeholder={skills.length === 0 ? "Tape une compétence et appuie sur Entrée..." : ""}
+              aria-label="Ajouter une compétence"
               className="flex-1 min-w-[180px] text-sm font-bold outline-none bg-transparent"
             />
           </div>
 
           {/* Suggestions */}
           <div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Suggestions</p>
+            <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-3">Suggestions</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTED_SKILLS.filter((s) => !skills.includes(s)).map((s) => (
                 <button
@@ -164,7 +170,7 @@ export default function ProfilePage() {
           !confirmDelete ? (
             <button
               onClick={() => setConfirmDelete(true)}
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400 hover:text-red-500 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition-all"
+              className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-600 hover:text-red-500 hover:bg-red-50 border border-slate-200 hover:border-red-200 transition-all"
             >
               <Trash2 size={14} /> Supprimer mon profil
             </button>

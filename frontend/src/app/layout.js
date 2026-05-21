@@ -1,5 +1,6 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import Providers from "./providers";
+import AgentP from "./AgentP";
 import "./globals.css";
 
 export const metadata = {
@@ -12,7 +13,10 @@ export default function RootLayout({ children }) {
     <ClerkProvider>
       <html lang="fr">
         <body className="antialiased">
-          <Providers>{children}</Providers>
+          <Providers>
+            {children}
+            <AgentP />
+          </Providers>
         </body>
       </html>
     </ClerkProvider>
