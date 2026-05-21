@@ -23,6 +23,15 @@ services:
     expose:
       - "8000"
 
+  chatbot:
+    build: ./CHATBOT
+    restart: unless-stopped
+    environment:
+      CHATBOT_SECRET: ${CHATBOT_SECRET}
+      ALLOWED_IPS: "*"
+    expose:
+      - "8000"
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -32,6 +41,8 @@ services:
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
       IA_URL: http://ia:8000
       IA_SECRET: ${IA_SECRET}
+      CHATBOT_URL: http://chatbot:8000
+      CHATBOT_SECRET: ${CHATBOT_SECRET}
       WLV_API_KEY: ${WLV_API_KEY}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       CORS_ORIGINS: http://localhost:3000
