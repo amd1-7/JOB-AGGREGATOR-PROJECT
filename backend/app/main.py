@@ -12,7 +12,7 @@ from app import models  # noqa: F401 — register models on Base
 from app.config import settings
 from app.db import Base, engine
 from app.limiter import limiter
-from app.routes import admin, offers
+from app.routes import admin, chatbot, offers
 
 logger = logging.getLogger(__name__)
 
@@ -53,3 +53,4 @@ async def health():
 
 app.include_router(offers.router)
 app.include_router(admin.router)
+app.include_router(chatbot.router)

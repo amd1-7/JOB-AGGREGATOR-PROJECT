@@ -6,6 +6,8 @@ class Settings(BaseSettings):
     clerk_secret_key: str
     ia_url: str = "http://localhost:8001"
     ia_secret: str
+    chatbot_url: str = "http://localhost:8002"
+    chatbot_secret: str = ""
     wlv_api_key: str
     database_url: str = "postgresql+asyncpg://jobagg:jobagg@localhost:5432/jobagg"
     cors_origins: str = "http://localhost:3000"

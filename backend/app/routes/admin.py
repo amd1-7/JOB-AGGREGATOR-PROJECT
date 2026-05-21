@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 import httpx
 from fastapi import APIRouter, Body, Depends, HTTPException
@@ -11,6 +12,7 @@ from app.deps import get_current_user, require_admin
 from app.models import Offer, User
 from app.normalization import normalize_offer
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["admin"])
 
 
@@ -50,6 +52,7 @@ async def toggle_hide_offer(offer_id: int, db: AsyncSession = Depends(get_db), _
         raise HTTPException(404, "Offer not found")
     offer.is_hidden = not offer.is_hidden
     await db.commit()
+    logger.info("Offer %s visibility toggled → is_hidden=%s", offer.wlv_id, offer.is_hidden)
     return {"id": offer.id, "is_hidden": offer.is_hidden}
 
 
@@ -90,6 +93,7 @@ async def ingest_offers(db: AsyncSession = Depends(get_db), _: User = Depends(re
             db.add(Offer(**norm))
             inserted += 1
     await db.commit()
+    logger.info("WLV ingest: fetched=%d inserted=%d updated=%d", len(all_raw), inserted, updated)
     return {"total_fetched": len(all_raw), "inserted": inserted, "updated": updated}
 
 
@@ -116,4 +120,5 @@ async def change_role(
         raise HTTPException(404, "User not found")
     user.role = role
     await db.commit()
+    logger.info("User %s role changed to %s by admin %s", user.email, role, admin.email)
     return {"id": user.id, "role": user.role}
